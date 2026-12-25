@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Mood</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --card:#fff;--text:#222838;--muted:#7b8398;--faint:#aab2c2;
+  --mood:#3d9bff;--mood-bg:#e9f2ff;--ink:#2a2f3a;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:"Plus Jakarta Sans",sans-serif;color:var(--text);background:#e7e9ef;display:grid;place-items:center;user-select:none;overflow:hidden}
+.app{position:relative;width:100%;max-width:420px;height:100dvh;display:flex;flex-direction:column;background:var(--mood-bg);transition:background .55s var(--ease);overflow:hidden}
+@media(min-width:460px){body{padding:22px}.app{height:min(880px,calc(100dvh - 44px));border-radius:46px;border:1px solid #d3d7e0;box-shadow:0 50px 90px -30px rgba(40,44,70,.45),inset 0 0 0 8px #fff}}
+.status{display:flex;justify-content:space-between;align-items:center;padding:14px 26px 2px;font-size:.82rem;font-weight:700}
+.icons{display:flex;align-items:center;gap:7px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:11px}
+.bars i{width:3px;background:var(--text);border-radius:1px}
+.bars i:nth-child(1){height:4px}.bars i:nth-child(2){height:6px}.bars i:nth-child(3){height:8px}.bars i:nth-child(4){height:11px}
+.batt{width:22px;height:11px;border:1.5px solid var(--text);border-radius:3px;position:relative;padding:1.5px}
+.batt::after{content:"";position:absolute;right:-3px;top:3px;width:2px;height:4px;background:var(--text);border-radius:0 1px 1px 0}
+.batt i{display:block;height:100%;width:78%;background:var(--text);border-radius:1px}
+header{padding:18px 26px 0;display:flex;justify-content:space-between;align-items:flex-start}
+.date{color:var(--muted);font-weight:600;font-size:.9rem}
+h1{font-size:1.7rem;font-weight:800;letter-spacing:-.02em;margin-top:2px}
+.streak{background:var(--card);border-radius:999px;padding:7px 12px;font-size:.78rem;font-weight:800;box-shadow:0 8px 18px -12px rgba(40,44,70,.4);white-space:nowrap}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:0;padding:10px 26px}
+.bigface{width:148px;height:148px;filter:drop-shadow(0 16px 26px rgba(40,44,70,.18));animation:bob 4s var(--ease) infinite;cursor:pointer}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.bigface.pop{animation:pop .45s var(--ease)}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.12) rotate(-3deg)}100%{transform:scale(1)}}
+.bigface .fc{fill:var(--mood);transition:fill .45s var(--ease)}
+.bigface .eye{fill:var(--ink);transition:transform .2s;transform-box:fill-box;transform-origin:center}
+.bigface.blink .eye{transform:scaleY(.1)}
+.bigface .mouth{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;transition:d .45s var(--ease)}
+.moodword{font-size:2rem;font-weight:800;letter-spacing:-.02em;margin-top:12px;color:var(--mood);transition:color .4s;min-height:2.4rem}
+.hint{color:var(--muted);font-size:.92rem;font-weight:500;text-align:center;min-height:1.2rem}
+.note{width:100%;max-width:320px;margin-top:14px;border:none;outline:none;background:rgba(255,255,255,.65);border-radius:14px;padding:12px 14px;font-family:inherit;font-size:.9rem;font-weight:600;color:var(--text);text-align:center;transition:.3s}
+.note::placeholder{color:var(--faint)}
+.note:focus{background:#fff;box-shadow:0 10px 24px -16px rgba(40,44,70,.45)}
+.note:disabled{opacity:.55;cursor:default}
+.picker{display:flex;justify-content:space-between;gap:8px;padding:6px 22px 0}
+.pick{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:none;cursor:pointer;padding:6px 2px;border-radius:16px;transition:.25s;font-family:inherit}
+.pick svg{width:44px;height:44px;transition:transform .25s var(--ease)}
+.pick .pl{font-size:.66rem;font-weight:700;color:var(--faint)}
+.pick.on{background:var(--card);box-shadow:0 10px 22px -14px rgba(40,44,70,.4)}
+.pick.on svg{transform:scale(1.16) translateY(-2px)}
+.pick.on .pl{color:var(--text)}
+.pick:active svg{transform:scale(.9)}
+.week{display:flex;justify-content:space-between;gap:6px;padding:20px 26px 6px}
+.day{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:none;cursor:pointer;font-family:inherit}
+.dl{font-size:.66rem;font-weight:700;color:var(--faint)}
+.dot{width:26px;height:26px;border-radius:50%;background:rgba(34,40,56,.07);transition:.3s var(--ease);display:grid;place-items:center;font-size:.6rem;font-weight:800;color:#fff}
+.day.today .dot{box-shadow:0 0 0 2px var(--mood)}
+.day.today .dl{color:var(--text)}
+.day.viewing .dot{box-shadow:0 0 0 2px var(--ink)}
+.dot.filled{animation:fill .45s var(--ease)}
+@keyframes fill{0%{transform:scale(.4)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+.foot{padding:12px 22px calc(20px + env(safe-area-inset-bottom))}
+.save{width:100%;border:none;font-family:inherit;font-weight:800;font-size:1.02rem;color:#fff;padding:18px;border-radius:18px;cursor:pointer;background:var(--mood);box-shadow:0 14px 30px -12px var(--mood);transition:.3s;display:flex;align-items:center;justify-content:center;gap:8px}
+.save:disabled{background:#c7cdd8;box-shadow:none;cursor:default}
+.save.done{opacity:.88}
+.save:not(:disabled):active{transform:translateY(2px) scale(.99)}
+.save svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .4s var(--ease) .05s}
+.save.done svg{stroke-dashoffset:0}
+.toast{position:absolute;left:50%;bottom:108px;transform:translate(-50%,16px);background:var(--ink);color:#fff;font-size:.85rem;font-weight:600;padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.35s var(--ease);z-index:5;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="status"><span id="clock">9:41</span>
+    <div class="icons"><div class="bars"><i></i><i></i><i></i><i></i></div><div class="batt"><i></i></div></div>
+  </div>
+  <header>
+    <div><div class="date" id="date">Today</div><h1 id="title">How are you feeling?</h1></div>
+    <div class="streak" id="streak">🔥 0</div>
+  </header>
+  <div class="stage">
+    <svg class="bigface" id="bigface" viewBox="0 0 48 48">
+      <circle class="fc" cx="24" cy="24" r="22"/>
+      <circle class="eye" cx="18" cy="20" r="2.6"/>
+      <circle class="eye" cx="30" cy="20" r="2.6"/>
+      <path class="mouth" id="mouth" d="M16 31 Q24 31 32 31"/>
+    </svg>
+    <div class="moodword" id="word"></div>
+    <div class="hint" id="hint">Tap a face to check in</div>
+    <input class="note" id="note" maxlength="60" placeholder="Add a note (optional)..." />
+  </div>
+  <div class="picker" id="picker"></div>
+  <div class="week" id="week"></div>
+  <div class="foot">
+    <button class="save" id="save" disabled>
+      <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+      <span id="saveTxt">Log today's mood</span>
+    </button>
+  </div>
+  <div class="toast" id="toast">Mood saved for today ✓</div>
+</div>
+<script>
+const MOODS=[
+  {key:"great",label:"Great",color:"#f4a521",bg:"#fff2d6",mouth:"M15 28 Q24 41 33 28",msg:"Love that for you. Keep it going."},
+  {key:"good", label:"Good", color:"#27b173",bg:"#e1f6ea",mouth:"M16 30 Q24 37 32 30",msg:"Solid day. We'll take it."},
+  {key:"okay", label:"Okay", color:"#3d9bff",bg:"#e9f2ff",mouth:"M16 31 Q24 31 32 31",msg:"Okay is perfectly okay."},
+  {key:"low",  label:"Low",  color:"#7c7bff",bg:"#ecebff",mouth:"M16 33 Q24 27 32 33",msg:"Be gentle with yourself today."},
+  {key:"rough",label:"Rough",color:"#8a96a8",bg:"#eef1f6",mouth:"M15 34 Q24 24 33 34",msg:"Rough days pass. You don't have to fix it all today."},
+];
+const $=id=>document.getElementById(id);
+
+let store={};
+try{
+  store=JSON.parse(localStorage.getItem("mood-log")||"{}")||{};
+}catch{
+  store={};
+}
+
+const keyOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const today=new Date(); today.setHours(12,0,0,0);
+const todayKey=keyOf(today);
+let selected=null, saved=false, viewingKey=todayKey;
+
+// Monday-first week dates
+const monday=new Date(today); monday.setDate(today.getDate()-((today.getDay()+6)%7));
+const weekDates=[...Array(7)].map((_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);return d});
+const todayIdx=weekDates.findIndex(d=>keyOf(d)===todayKey);
+
+function faceSVG(m){
+  return `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="${m.color}"/><circle cx="18" cy="20" r="2.6" fill="#2a2f3a"/><circle cx="30" cy="20" r="2.6" fill="#2a2f3a"/><path d="${m.mouth}" fill="none" stroke="#2a2f3a" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+}
+
+// picker
+MOODS.forEach((m,i)=>{
+  const b=document.createElement("button");
+  b.className="pick"; b.dataset.i=i;
+  b.innerHTML=faceSVG(m)+`<span class="pl">${m.label}</span>`;
+  b.onclick=()=>select(i);
+  $("picker").appendChild(b);
+});
+
+// week strip
+weekDates.forEach((d,i)=>{
+  const b=document.createElement("button");
+  b.className="day"+(i===todayIdx?" today":"");
+  b.innerHTML=`<span class="dl">${"MTWTFSS"[i]}</span><div class="dot" data-k="${keyOf(d)}">${d.getDate()}</div>`;
+  b.onclick=()=>viewDay(keyOf(d),d);
+  $("week").appendChild(b);
+});
+
+function paintWeek(){
+  document.querySelectorAll(".dot").forEach(dot=>{
+    const entry=store[dot.dataset.k];
+    dot.style.background=entry?MOODS[entry.mood].color:"rgba(34,40,56,.07)";
+    dot.style.color=entry?"#fff":"var(--faint)";
+    dot.parentElement.classList.toggle("viewing",dot.dataset.k===viewingKey&&viewingKey!==todayKey);
+  });
+}
+
+function streak(){
+  let n=0,d=new Date(today);
+  if(!store[keyOf(d)]) d.setDate(d.getDate()-1);
+  while(store[keyOf(d)]){n++;d.setDate(d.getDate()-1)}
+  $("streak").textContent=`🔥 ${n} day${n===1?"":"s"}`;
+}
+
+function applyMood(i){
+  const m=MOODS[i];
+  document.documentElement.style.setProperty("--mood",m.color);
+  document.documentElement.style.setProperty("--mood-bg",m.bg);
+  $("mouth").setAttribute("d",m.mouth);
+  $("word").textContent=m.label;
+  document.querySelectorAll(".pick").forEach(p=>p.classList.toggle("on",+p.dataset.i===i));
+}
+
+function select(i){
+  if(viewingKey!==todayKey) viewDay(todayKey,today);
+  selected=i; saved=false;
+  applyMood(i);
+  $("hint").textContent=MOODS[i].msg;
+  $("save").disabled=false;
+  $("save").classList.remove("done");
+  $("saveTxt").textContent=store[todayKey]?"Update today's mood":"Log today's mood";
+  const f=$("bigface"); f.classList.remove("pop"); void f.offsetWidth; f.classList.add("pop");
+  if(navigator.vibrate) navigator.vibrate(8);
+}
+
+function viewDay(k,d){
+  viewingKey=k;
+  const isToday=k===todayKey;
+  const entry=store[k];
+  $("date").textContent=d.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"});
+  $("title").textContent=isToday?"How are you feeling?":"That day you felt...";
+  $("note").disabled=!isToday;
+  if(entry){
+    selected=entry.mood; applyMood(entry.mood);
+    $("note").value=entry.note||"";
+    $("hint").textContent=isToday?MOODS[entry.mood].msg:(entry.note?`"${entry.note}"`:MOODS[entry.mood].msg);
+    saved=isToday;
+    $("save").disabled=!isToday;
+    $("save").classList.toggle("done",isToday);
+    $("saveTxt").textContent=isToday?"Saved":"Tap a face to log today";
+  }else{
+    selected=null; $("word").textContent=""; $("note").value="";
+    document.documentElement.style.setProperty("--mood","#3d9bff");
+    document.documentElement.style.setProperty("--mood-bg","#e9f2ff");
+    $("mouth").setAttribute("d","M16 31 Q24 31 32 31");
+    document.querySelectorAll(".pick").forEach(p=>p.classList.remove("on"));
+    $("hint").textContent=k>todayKey?"That day hasn't happened yet.":"No mood logged that day.";
+    $("save").disabled=true; $("save").classList.remove("done");
+    $("saveTxt").textContent="Log today's mood";
+  }
+  paintWeek();
+}
+
+$("save").onclick=()=>{
+  if(selected===null||saved||viewingKey!==todayKey) return;
+  saved=true;
+  store[todayKey]={mood:selected,note:$("note").value.trim(),at:Date.now()};
+  try{
+    localStorage.setItem("mood-log",JSON.stringify(store));
+  }catch{}
+  if(navigator.vibrate) navigator.vibrate([12,30,12]);
+  paintWeek(); streak();
+  const dot=document.querySelector(`.dot[data-k="${todayKey}"]`);
+  dot.classList.remove("filled"); void dot.offsetWidth; dot.classList.add("filled");
+  $("save").classList.add("done"); $("saveTxt").textContent="Saved";
+  const t=$("toast"); t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),1900);
+};
+
+$("note").addEventListener("input",()=>{
+  if(viewingKey!==todayKey) return;
+  if(saved){saved=false;$("save").classList.remove("done");$("saveTxt").textContent="Update today's mood"}
+});
+$("note").addEventListener("keydown",e=>{if(e.key==="Enter"&&viewingKey===todayKey)$("save").click()});
+
+// blink + tap face = cycle moods
+setInterval(()=>{const f=$("bigface");f.classList.add("blink");setTimeout(()=>f.classList.remove("blink"),140)},3400);
+$("bigface").onclick=()=>select(selected===null?2:(selected+1)%MOODS.length);
+
+// clock
+const tick=()=>$("clock").textContent=new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+tick(); setInterval(tick,20000);
+
+// init: restore today if already logged
+viewDay(todayKey,today);
+streak();
+</script>
+</body>
+</html>
